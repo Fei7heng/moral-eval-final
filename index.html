@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <!-- 正式版：使用石工分班信息，支持学生、班委、班主任三类评分结果 -->
+  <title>2025-2026学年综合测评德育思想品德测评系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #dbeafe;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .hidden { display: none !important; }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white; padding: 24px 20px; text-align: center; box-shadow: var(--shadow-md);
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 600; }
+    .header p { opacity: 0.9; margin-top: 4px; font-size: 0.9rem; }
+
+    .card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; }
+    .card-title { font-size: 1.1rem; font-weight: 600; color: var(--gray-800); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-200); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--gray-700); margin-bottom: 6px; }
+    .form-input, .form-select {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: var(--radius);
+      font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit;
+    }
+    .form-input:focus, .form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .form-input::placeholder { color: var(--gray-400); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 20px; border: none; border-radius: var(--radius); font-size: 1rem;
+      font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); border: 1px solid var(--gray-300); }
+    .btn-secondary:hover { background: var(--gray-200); }
+    .btn-sm { padding: 6px 12px; font-size: 0.875rem; }
+    .btn-lg { padding: 14px 28px; font-size: 1.1rem; }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .login-wrap { max-width: 420px; margin: 40px auto; }
+    .login-logo { text-align: center; margin-bottom: 24px; }
+    .login-logo .icon {
+      width: 64px; height: 64px; background: var(--primary-light); border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 12px;
+    }
+    .login-logo h2 { color: var(--gray-800); font-size: 1.25rem; }
+
+    .criteria-panel { background: var(--primary-light); border-left: 4px solid var(--primary); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
+    .criteria-panel h3 { font-size: 1rem; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .criteria-item { background: white; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+    .criteria-item:last-child { margin-bottom: 0; }
+    .criteria-item .title { font-weight: 600; color: var(--gray-800); font-size: 0.9rem; margin-bottom: 4px; }
+    .criteria-item .score-range { display: inline-block; background: var(--primary); color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; margin-left: 8px; }
+    .criteria-item .desc { font-size: 0.85rem; color: var(--gray-600); line-height: 1.5; }
+
+    .table-wrap { overflow-x: auto; margin-bottom: 20px; }
+    .score-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; table-layout: fixed; }
+    .score-table th, .score-table td { border: 1px solid var(--gray-200); padding: 12px 6px; text-align: center; vertical-align: middle; }
+    .score-table th { background: var(--gray-100); font-weight: 600; color: var(--gray-700); position: sticky; top: 0; z-index: 10; }
+    .score-table th:first-child { width: 40px; }
+    .score-table th.name-col, .score-table td.name-col {
+      text-align: left; width: 25%; min-width: 70px; font-weight: 500; background: var(--gray-50);
+      position: sticky; left: 0; z-index: 11; padding-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .score-table th.name-col { z-index: 12; }
+    .score-table tr:hover td { background: var(--gray-50); }
+    .score-table tr:hover td.name-col { background: var(--gray-100); }
+
+    .score-input, .score-input-total {
+      width: 80px; padding: 8px 6px; border: 1px solid var(--gray-300); border-radius: 4px;
+      text-align: center; font-size: 1rem; transition: border-color 0.2s; -webkit-appearance: none;
+    }
+    .score-input:focus, .score-input-total:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+    .score-input.invalid, .score-input-total.invalid { border-color: var(--danger); background: #fef2f2; }
+    .score-total { font-weight: 700; color: var(--primary-dark); min-width: 50px; }
+
+    @media (max-width: 640px) {
+      .score-table { font-size: 0.95rem; }
+      .score-table th, .score-table td { padding: 10px 4px; }
+      .score-table th.name-col, .score-table td.name-col { width: 30%; min-width: 60px; padding-left: 6px; font-size: 0.9rem; }
+      .score-input, .score-input-total { width: 70px; padding: 10px 4px; font-size: 1.05rem; }
+    }
+
+    .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .class-card { background: white; border: 2px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .class-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .class-card .class-icon { width: 48px; height: 48px; background: var(--primary-light); border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; }
+    .class-card .class-name { font-weight: 600; color: var(--gray-800); font-size: 1rem; }
+    .class-card .class-sub { font-size: 0.8rem; color: var(--gray-500); margin-top: 4px; }
+
+    .results-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .results-table th, .results-table td { border: 1px solid var(--gray-300); padding: 6px 4px; text-align: center; white-space: nowrap; }
+    .results-table th { background: #1e3a5f; color: white; font-weight: 600; position: sticky; top: 0; z-index: 10; }
+    .results-table th:first-child, .results-table td:first-child { background: #f0f4f8; font-weight: 600; position: sticky; left: 0; z-index: 11; min-width: 80px; }
+    .results-table th:first-child { z-index: 12; background: #1e3a5f; color: white; }
+    .results-table tr:nth-child(even) td { background: #fafbfc; }
+    .results-table tr:nth-child(even) td:first-child { background: #e8eef5; }
+    .results-table th.avg-col, .results-table td.avg-col { background: #fff7ed !important; font-weight: 700; color: var(--warning); }
+    .results-table th.avg-col { color: #fff; background: #9a3412 !important; }
+    .results-table td.empty { color: var(--gray-400); }
+    .results-table td.has-score { color: var(--gray-800); font-weight: 500; }
+
+    .results-pending { background: #f8f9fa; border: 1px dashed var(--gray-300); border-radius: 8px; padding: 16px 20px; font-size: 0.9rem; color: var(--gray-500); line-height: 1.8; }
+    .results-pending .pending-label { font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+    .results-pending .pending-names { color: var(--gray-500); }
+    .results-pending .pending-count { margin-top: 6px; font-size: 0.82rem; color: var(--gray-400); }
+    .results-scroll { overflow: auto; max-height: 70vh; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); max-width: 420px; width: 100%; padding: 24px; animation: modalIn 0.2s ease-out; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; color: var(--gray-800); }
+    .modal-body { color: var(--gray-600); margin-bottom: 20px; line-height: 1.6; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    .alert { padding: 12px 16px; border-radius: var(--radius); margin-bottom: 16px; font-size: 0.9rem; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .done-wrap { text-align: center; padding: 60px 20px; }
+    .done-icon { width: 80px; height: 80px; background: #dcfce7; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 20px; }
+    .done-wrap h2 { color: var(--gray-800); margin-bottom: 8px; }
+    .done-wrap p { color: var(--gray-500); }
+
+    .admin-entry { position: fixed; bottom: 20px; right: 20px; z-index: 100; }
+    .admin-entry button { background: var(--gray-200); color: var(--gray-500); border: none; padding: 6px 12px; border-radius: var(--radius); font-size: 0.75rem; cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }
+    .admin-entry button:hover { opacity: 1; background: var(--gray-300); }
+
+    .scoring-nav { display: flex; align-items: center; justify-content: space-between; background: white; padding: 12px 20px; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 50; margin: -20px -20px 20px -20px; }
+    .scoring-nav .user-info { font-size: 0.9rem; color: var(--gray-600); }
+    .scoring-nav .user-info strong { color: var(--gray-800); }
+    .timer-display { display: none; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    .version-tag { position: fixed; bottom: 5px; left: 5px; font-size: 0.65rem; color: var(--gray-400); z-index: 100; opacity: 0.5; }
+
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .header h1 { font-size: 1.2rem; }
+      .card { padding: 16px; }
+      .scoring-nav { flex-direction: column; gap: 8px; align-items: flex-start; }
+      .modal-actions { flex-direction: column; }
+      .modal-actions .btn { width: 100%; }
+      .class-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>2025-2026学年综合测评德育思想品德测评系统</h1>
+  <p>德育评分·高效便捷</p>
+</div>
+
+<div class="container">
+
+  <!-- ========== LOGIN VIEW ========== -->
+  <div id="view-login" class="login-wrap">
+    <div class="login-logo">
+      <div class="icon">&#128221;</div>
+      <h2>登录入口</h2>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">选择班级</label>
+        <select id="login-class" class="form-select">
+          <option value="">-- 请选择班级 --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">姓名</label>
+        <input type="text" id="login-name" class="form-input" placeholder="请输入您的姓名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input type="password" id="login-password" class="form-input" placeholder="请输入6位密码" maxlength="6" autocomplete="current-password">
+      </div>
+      <button id="user-login-btn" class="btn btn-primary btn-lg btn-block" onclick="handleLogin()">登录</button>
+      <div id="login-error" class="alert alert-warning hidden" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ========== SCORING VIEW ========== -->
+  <div id="view-scoring" class="hidden">
+    <div class="scoring-nav">
+      <div class="user-info">
+        当前用户：<strong id="scoring-user-name"></strong>（<span id="scoring-class-name"></span>）
+      </div>
+      <div class="timer-display" id="user-timer">&#9201; 剩余时间：<span id="user-timer-text">10:00</span></div>
+    </div>
+    <div class="criteria-panel">
+      <h3>&#128161; 评分标准（请仔细阅读）</h3>
+      <div id="criteria-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">&#128200; 为以下同学打分（综合评分，0-100分）</div>
+      <div id="scoring-validation" class="alert alert-warning hidden"></div>
+      <div class="table-wrap">
+        <table class="score-table" id="score-table">
+          <thead id="score-thead">
+            <tr>
+              <th>序号</th>
+              <th class="name-col">同学姓名</th>
+              <th>综合评分<br><small style="font-weight:normal">(0-100)</small></th>
+            </tr>
+          </thead>
+          <tbody id="score-tbody"></tbody>
+        </table>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-secondary" onclick="saveDraft()">&#128190; 暂存草稿</button>
+        <button class="btn btn-primary btn-lg" onclick="confirmSubmit()">&#10004; 提交评分</button>
+      </div>
+      <div id="draft-status" class="alert alert-info hidden"></div>
+    </div>
+  </div>
+
+  <!-- ========== DONE VIEW ========== -->
+  <div id="view-done" class="hidden">
+    <div class="done-wrap">
+      <div class="done-icon">&#127881;</div>
+      <h2>您已完成打分</h2>
+      <p>等明年再来嗷~</p>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN LOGIN VIEW ========== -->
+  <div id="view-admin-login" class="login-wrap hidden">
+    <div class="login-logo">
+      <div class="icon" style="background:#fef3c7;">&#128272;</div>
+      <h2>管理员登录</h2>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">管理员账号</label>
+        <input type="text" id="admin-account" class="form-input" placeholder="请输入管理员账号">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input type="password" id="admin-password" class="form-input" placeholder="请输入密码">
+      </div>
+      <button id="admin-login-btn" class="btn btn-primary btn-lg btn-block" onclick="handleAdminLogin()">登录</button>
+      <div id="admin-login-error" class="alert alert-warning hidden" style="margin-top:12px;"></div>
+      <button class="btn btn-secondary btn-sm btn-block" style="margin-top:10px;" onclick="showView('view-login')">返回学生登录</button>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN DASHBOARD VIEW ========== -->
+  <div id="view-admin-dashboard" class="hidden">
+    <div class="scoring-nav">
+      <div class="user-info"><strong>管理员控制台</strong></div>
+      <div class="timer-display" id="admin-timer">&#9201; 剩余时间：<span id="admin-timer-text">05:00</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">&#128194; 选择班级查看互评结果</div>
+      <div class="class-grid" id="admin-class-grid"></div>
+    </div>
+    <div class="toolbar" style="margin-top:10px;">
+      <button class="btn btn-secondary btn-sm" onclick="logoutAdmin()">&#128682; 退出登录</button>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN RESULTS VIEW ========== -->
+  <div id="view-admin-results" class="hidden">
+    <div class="scoring-nav">
+      <div class="user-info"><strong id="results-class-title"></strong></div>
+      <div class="timer-display" id="results-timer">&#9201; 剩余时间：<span id="results-timer-text">05:00</span></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn btn-secondary btn-sm" onclick="backToDashboard()">&#11013; 返回管理员首页</button>
+        <button class="btn btn-success btn-sm" onclick="exportToExcel()">&#128190; 导出Excel</button>
+      </div>
+      <div class="results-scroll">
+        <table class="results-table" id="results-table">
+          <thead id="results-thead"></thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+      <div id="results-empty" class="alert alert-info hidden" style="margin-top:16px;">该班级暂无学生名单。</div>
+      <div id="results-pending" class="results-pending hidden" style="margin-top:20px;"></div>
+    </div>
+
+    <!-- 班团委员会评分栏 -->
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">&#127942; 班团委员会评分</div>
+      <div class="toolbar">
+        <button class="btn btn-success btn-sm" onclick="exportCommitteeToExcel()">&#128190; 导出班委评分Excel</button>
+      </div>
+      <div class="results-scroll">
+        <table class="results-table" id="committee-table">
+          <thead id="committee-thead"></thead>
+          <tbody id="committee-tbody"></tbody>
+        </table>
+      </div>
+      <div id="committee-empty" class="alert alert-info hidden" style="margin-top:16px;">该班级暂无班委名单。</div>
+      <div id="committee-pending" class="results-pending hidden" style="margin-top:20px;"></div>
+    </div>
+
+    <!-- 班主任评分栏 -->
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">&#128105;&#8205;&#127979; 班主任评分</div>
+      <div class="toolbar">
+        <button class="btn btn-success btn-sm" onclick="exportTeacherToExcel()">&#128190; 导出班主任评分Excel</button>
+      </div>
+      <div class="results-scroll">
+        <table class="results-table" id="teacher-table">
+          <thead id="teacher-thead"></thead>
+          <tbody id="teacher-tbody"></tbody>
+        </table>
+      </div>
+      <div id="teacher-empty" class="alert alert-info hidden" style="margin-top:16px;">该班级暂无班主任名单。</div>
+      <div id="teacher-pending" class="results-pending hidden" style="margin-top:20px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="admin-entry" id="admin-entry-btn">
+  <button onclick="showView('view-admin-login')">管理员入口</button>
+</div>
+
+<div class="version-tag">正式版</div>
+
+<div id="submit-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">&#9888; 确认提交</div>
+    <div class="modal-body">
+      提交后不可修改，您是否确认提交？<br>
+      请仔细检查所有评分后再提交。
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+      <button id="confirm-submit-btn" class="btn btn-success" onclick="doSubmit()">确认提交</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== SECURE CLOUD CONFIG =====================
+const SUPABASE_URL = 'https://kphsplqfyuguidmucqfq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YiAtS2iFe01KOUr-VjsGAw_bat69LdK';
+const SECURE_API_URL = SUPABASE_URL + '/functions/v1/moral-eval-secure?forceFunctionRegion=ap-southeast-1';
+const EXCEL_SCRIPT_URL = 'https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js';
+const CLOUD_ENABLED = true;
+const PUBLIC_CLASS_NAMES = ['石工24-5班', '石工24-6班', '石工24-7班', '石工24-8班', '石工24级创新班'];
+let sessionToken = '';
+
+async function secureApi(action, payload = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': SUPABASE_PUBLISHABLE_KEY
+  };
+  if (sessionToken) headers.Authorization = 'Bearer ' + sessionToken;
+
+  const response = await fetch(SECURE_API_URL, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ action, ...payload })
+  });
+  let body = {};
+  try { body = await response.json(); } catch (_) {}
+  if (!response.ok) {
+    const error = new Error(body.error || `云端服务请求失败（HTTP ${response.status}）`);
+    error.status = response.status;
+    throw error;
+  }
+  return body;
+}
+
+function applyClassData(className, classData) {
+  CLASS_DATA[className] = classData.students || [];
+  LOGIN_DATA[className] = classData.persons || [];
+  COMMITTEE_DATA[className] = classData.committee || [];
+  TEACHER_DATA[className] = classData.teachers || [];
+}
+
+function applyAdminData(data) {
+  CLASS_DATA = {};
+  LOGIN_DATA = {};
+  COMMITTEE_DATA = {};
+  TEACHER_DATA = {};
+  Object.entries(data.classes || {}).forEach(([className, classData]) => applyClassData(className, classData));
+  scores = {};
+  (data.scores || []).forEach(record => {
+    if (!scores[record.className]) scores[record.className] = {};
+    scores[record.className][record.raterName] = record.scores || {};
+  });
+}
+
+async function fetchAdminData(className = '') {
+  const data = await secureApi('admin_data', className ? { className } : {});
+  if (className) {
+    Object.entries(data.classes || {}).forEach(([name, classData]) => applyClassData(name, classData));
+    if (!scores[className]) scores[className] = {};
+    scores[className] = {};
+    (data.scores || []).forEach(record => {
+      if (record.className === className) scores[className][record.raterName] = record.scores || {};
+    });
+  } else {
+    applyAdminData(data);
+  }
+  return data;
+}
+
+// ===================== PROTECTED FORMAL DATA =====================
+let CLASS_DATA = {};
+let LOGIN_DATA = {};
+let COMMITTEE_DATA = {};
+let TEACHER_DATA = {};
+
+function loadFormalData() {
+  PUBLIC_CLASS_NAMES.forEach(className => {
+    CLASS_DATA[className] = [];
+    LOGIN_DATA[className] = [];
+    COMMITTEE_DATA[className] = [];
+    TEACHER_DATA[className] = [];
+  });
+}
+const CRITERIA = [
+  { name: "理想信念", range: "0-20分", desc: "坚定理想信念，厚植爱国主义情怀，热爱和拥护中国共产党，树立正确的世界观、人生观和价值观；自觉加强思想政治修养，积极参加各项政治理论学习和教育活动" },
+  { name: "集体观念", range: "0-20分", desc: "顾全大局，有团队协作精神；树立集体荣誉感和集体主义观念，热爱集体、关心集体，积极参与集体各项活动；团结同学，乐于奉献，营造和谐团结的集体氛围" },
+  { name: "公共道德", range: "0-20分", desc: "加强品德修养，自觉维护社会公德，尊老爱幼、尊敬师长；在公共场所举止文明，待人礼貌，爱护公物；保护环境，牢固树立环保意识；敢于同不良行为作斗争" },
+  { name: "学习态度", range: "0-20分", desc: "学习态度端正，目标明确，基础扎实；有科学的思维方法和严谨的治学精神，自觉培养综合素质和创新思维；不迟到、早退、旷课，诚信考试，无考试违规情况" },
+  { name: "组织纪律", range: "0-20分", desc: "增强法制观念，遵守宪法、法律、法规，自觉维护公共秩序，做到令行禁止；具有良好的组织观念和纪律意识，遵守学校各项规章制度，积极发挥示范引领作用" }
+];
+
+// ===================== STATE =====================
+let currentUser = null;
+let currentAdmin = false;
+let scores = {};
+let drafts = {};
+let lastActivity = Date.now();
+let timerInterval = null;
+let activityCheckInterval = null;
+const USER_TIMEOUT = 10 * 60 * 1000;
+const ADMIN_TIMEOUT = 5 * 60 * 1000;
+
+// v3.0 核心：请求序列号，防止异步竞态
+let showClassRequestSerial = 0;
+let currentResultClass = null;
+let adminRefreshTimer = null;
+
+// ===================== INIT =====================
+async function init() {
+  console.log('[安全版] 初始化开始');
+  try {
+    await loadFormalData();
+  } catch (e) {
+    console.error('[安全版] 云端服务连接失败:', e);
+    showView('view-login');
+    showLoginError('安全云端服务连接失败，请检查网络后刷新页面。');
+    return;
+  }
+  loadData();
+  populateClassSelect();
+  renderCriteria();
+  startActivityTracking();
+  showView('view-login');
+  console.log('[安全版] 初始化完成');
+}
+
+function loadData() {
+  scores = {};
+  try {
+    const d = localStorage.getItem('moralEvalSecureDrafts');
+    if (d) drafts = JSON.parse(d);
+  } catch(e) { console.error('[v3.0] loadData error:', e); }
+}
+
+function cleanScores() {
+  let cleaned = 0;
+  Object.keys(scores).forEach(cls => {
+    if (!CLASS_DATA[cls]) { delete scores[cls]; cleaned++; return; }
+    const classPeople = LOGIN_DATA[cls] || [];
+    Object.keys(scores[cls]).forEach(name => {
+      if (!classPeople.includes(name)) {
+        console.warn('[正式版] 清理跨班脏数据:', cls, name);
+        delete scores[cls][name];
+        cleaned++;
+      }
+    });
+  });
+  if (cleaned > 0) { console.log('[v3.0] 共清理', cleaned, '条脏数据'); saveScores(); }
+}
+
+function saveScores() { /* 安全版评分仅保存在云端和当前页面内存中 */ }
+function saveDrafts() { localStorage.setItem('moralEvalSecureDrafts', JSON.stringify(drafts)); }
+
+function populateClassSelect() {
+  const sel = document.getElementById('login-class');
+  sel.innerHTML = '<option value="">-- 请选择班级 --</option>';
+  Object.keys(CLASS_DATA).forEach(cls => {
+    const opt = document.createElement('option');
+    opt.value = cls;
+    opt.textContent = cls;
+    sel.appendChild(opt);
+  });
+}
+
+function renderCriteria() {
+  const container = document.getElementById('criteria-list');
+  container.innerHTML = CRITERIA.map(c => `
+    <div class="criteria-item">
+      <div class="title">${c.name}<span class="score-range">${c.range}</span></div>
+      <div class="desc">${c.desc}</div>
+    </div>
+  `).join('') + `
+    <div style="margin-top:12px;color:#dc2626;font-weight:600;font-size:0.95rem;">
+      &#9888; 严禁私下拉分行为，严禁同一分数，严禁全部满分
+    </div>
+    <div style="margin-top:6px;color:#16a34a;font-weight:600;font-size:0.95rem;">
+      &#9989; 评分不得低于60分
+    </div>
+  `;
+}
+
+// ===================== NAVIGATION =====================
+function showView(viewId) {
+  document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById(viewId).classList.remove('hidden');
+  document.getElementById('admin-entry-btn').style.display = (viewId === 'view-login') ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+
+function backToDashboard() {
+  currentResultClass = null;
+  if (adminRefreshTimer) { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
+  renderAdminDashboard();
+  showView('view-admin-dashboard');
+}
+
+// ===================== ACTIVITY TRACKING =====================
+function startActivityTracking() {
+  const events = ['click','keydown','scroll','touchstart','mousemove'];
+  events.forEach(e => document.addEventListener(e, updateActivity, { passive: true }));
+  if (activityCheckInterval) clearInterval(activityCheckInterval);
+  activityCheckInterval = setInterval(checkTimeout, 5000);
+}
+
+function updateActivity() { lastActivity = Date.now(); }
+
+function checkTimeout() {
+  const now = Date.now();
+  if (currentUser && !currentAdmin) {
+    const remaining = Math.max(0, USER_TIMEOUT - (now - lastActivity));
+    updateTimerDisplay('user-timer-text', remaining);
+    if (remaining <= 0) { alert('登录超时，请重新登录'); logoutUser(); }
+  } else if (currentAdmin) {
+    const remaining = Math.max(0, ADMIN_TIMEOUT - (now - lastActivity));
+    updateTimerDisplay('admin-timer-text', remaining);
+    updateTimerDisplay('results-timer-text', remaining);
+    if (remaining <= 0) { alert('管理员登录超时，请重新登录'); logoutAdmin(); }
+  }
+}
+
+function updateTimerDisplay(elId, ms) {
+  const min = Math.floor(ms / 60000);
+  const sec = Math.floor((ms % 60000) / 1000);
+  const el = document.getElementById(elId);
+  if (el) el.textContent = `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+// ===================== USER LOGIN =====================
+async function handleLogin() {
+  const className = document.getElementById('login-class').value;
+  const name = document.getElementById('login-name').value.trim();
+  const password = document.getElementById('login-password').value.trim().toUpperCase();
+  const errEl = document.getElementById('login-error');
+  const button = document.getElementById('user-login-btn');
+
+  if (!className) { showLoginError('请选择班级'); return; }
+  if (!name) { showLoginError('请输入姓名'); return; }
+  if (!password) { showLoginError('请输入6位密码'); return; }
+  if (!/^\d{5}[0-9X]$/.test(password)) { showLoginError('请输入6位密码，身份证末位为X时请使用大写X'); return; }
+
+  button.disabled = true;
+  button.textContent = '正在验证...';
+  errEl.classList.add('hidden');
+  try {
+    const result = await secureApi('login', { mode: 'user', className, name, password });
+    sessionToken = result.sessionToken;
+    applyClassData(className, result.classData || {});
+    currentUser = {
+      className: result.profile.className,
+      name: result.profile.name,
+      role: result.profile.role
+    };
+    currentAdmin = false;
+    lastActivity = Date.now();
+
+    if (result.submitted) {
+      showView('view-done');
+      return;
+    }
+
+    document.getElementById('scoring-user-name').textContent = currentUser.name;
+    document.getElementById('scoring-class-name').textContent = currentUser.className;
+    renderScoringTable();
+    showView('view-scoring');
+  } catch (e) {
+    showLoginError(e.message || '登录失败，请稍后重试');
+  } finally {
+    button.disabled = false;
+    button.textContent = '登录';
+  }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function logoutUser() {
+  if (sessionToken) secureApi('logout').catch(() => {});
+  sessionToken = '';
+  currentUser = null;
+  currentAdmin = false;
+  document.getElementById('login-class').value = '';
+  document.getElementById('login-name').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').classList.add('hidden');
+  showView('view-login');
+}
+
+// ===================== SCORING TABLE =====================
+function renderScoringTable() {
+  if (!currentUser) return;
+  const { className, name } = currentUser;
+  const classmates = CLASS_DATA[className].filter(n => n !== name);
+  const tbody = document.getElementById('score-tbody');
+  const draft = (drafts[className] && drafts[className][name]) ? drafts[className][name] : {};
+
+  tbody.innerHTML = classmates.map((mate, idx) => {
+    const rowDraft = draft[mate] || {};
+    const val = rowDraft["总分"] !== undefined ? rowDraft["总分"] : '';
+    return `<tr data-mate="${mate}">
+      <td>${idx + 1}</td>
+      <td class="name-col">${mate}</td>
+      <td>
+        <input type="text" inputmode="numeric" class="score-input-total"
+          data-mate="${mate}" value="${val}"
+          oninput="onScoreInput(this)" onblur="validateInput(this)"
+          placeholder="60-100">
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('score-thead').innerHTML = '<tr><th>序号</th><th>姓名</th><th>综合评分（60-100）</th></tr>';
+}
+
+function onScoreInput(input) {
+  const mate = input.dataset.mate;
+  let val = input.value.trim();
+  if (!currentUser) return;
+  const { className, name } = currentUser;
+  if (!drafts[className]) drafts[className] = {};
+  if (!drafts[className][name]) drafts[className][name] = {};
+  if (!drafts[className][name][mate]) drafts[className][name][mate] = {};
+  if (val === '') {
+    delete drafts[className][name][mate]["总分"];
+  } else {
+    const n = parseInt(val, 10);
+    if (!isNaN(n)) drafts[className][name][mate]["总分"] = n;
+  }
+}
+
+function validateInput(input) {
+  const val = input.value;
+  if (val === '') return;
+  const n = parseInt(val);
+  if (isNaN(n) || n < 60 || n > 100) {
+    input.classList.add('invalid');
+    if (!isNaN(n)) {
+      if (n < 60) input.value = 60;
+      else if (n > 100) input.value = 100;
+    }
+    const mate = input.dataset.mate;
+    if (currentUser && mate) {
+      const { className, name } = currentUser;
+      if (!drafts[className]) drafts[className] = {};
+      if (!drafts[className][name]) drafts[className][name] = {};
+      drafts[className][name][mate] = { "总分": parseInt(input.value) };
+    }
+  } else {
+    input.classList.remove('invalid');
+  }
+}
+
+function saveDraft() {
+  if (!currentUser) return;
+  saveDrafts();
+  const el = document.getElementById('draft-status');
+  el.textContent = '草稿已保存（仅保存在当前设备）';
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+// ===================== SUBMIT =====================
+function confirmSubmit() {
+  if (!currentUser) return;
+  const { className, name } = currentUser;
+  const draft = drafts[className]?.[name] || {};
+  const classmates = CLASS_DATA[className].filter(n => n !== name);
+
+  let missing = [];
+  let invalid = [];
+  classmates.forEach(mate => {
+    const row = draft[mate] || {};
+    const val = row["总分"];
+    if (val === undefined || val === '' || isNaN(val)) {
+      missing.push(mate);
+    } else {
+      const n = parseInt(val);
+      if (isNaN(n) || n < 60 || n > 100) invalid.push(mate + '（分数超出范围）');
+    }
+  });
+
+  const valEl = document.getElementById('scoring-validation');
+  if (missing.length > 0 || invalid.length > 0) {
+    let msg = '';
+    if (missing.length > 0) msg += '以下同学评分不完整：' + missing.slice(0,5).join('、') + (missing.length>5?' 等'+missing.length+'人':'') + '\n';
+    if (invalid.length > 0) msg += '存在评分超出60-100范围的项目。';
+    valEl.innerHTML = msg.replace(/\n/g, '<br>');
+    valEl.classList.remove('hidden');
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  valEl.classList.add('hidden');
+  document.getElementById('submit-modal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('submit-modal').classList.add('hidden'); }
+
+async function doSubmit() {
+  if (!currentUser) return;
+  const { className, name } = currentUser;
+  const draft = drafts[className]?.[name] || {};
+  const button = document.getElementById('confirm-submit-btn');
+  button.disabled = true;
+  button.textContent = '正在提交...';
+
+  try {
+    await secureApi('submit_score', { scores: draft });
+    if (!scores[className]) scores[className] = {};
+    scores[className][name] = JSON.parse(JSON.stringify(draft));
+    if (drafts[className]) delete drafts[className][name];
+    saveDrafts();
+    closeModal();
+    showView('view-done');
+  } catch (e) {
+    closeModal();
+    alert(e.message || '提交失败，请检查网络后重试。您的草稿仍保存在当前设备。');
+    if (e.status === 401) logoutUser();
+  } finally {
+    button.disabled = false;
+    button.textContent = '确认提交';
+  }
+}
+
+// ===================== ADMIN LOGIN =====================
+async function handleAdminLogin() {
+  const acc = document.getElementById('admin-account').value.trim();
+  const pwd = document.getElementById('admin-password').value;
+  const errEl = document.getElementById('admin-login-error');
+  const button = document.getElementById('admin-login-btn');
+
+  if (!acc || !pwd) {
+    errEl.textContent = '请输入管理员账号和密码';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = '正在验证...';
+  errEl.classList.add('hidden');
+  try {
+    const result = await secureApi('login', { mode: 'admin', account: acc, password: pwd });
+    sessionToken = result.sessionToken;
+    currentAdmin = true;
+    currentUser = null;
+    lastActivity = Date.now();
+    await renderAdminDashboard();
+    showView('view-admin-dashboard');
+  } catch (e) {
+    sessionToken = '';
+    currentAdmin = false;
+    errEl.textContent = e.message || '管理员登录失败，请稍后重试';
+    errEl.classList.remove('hidden');
+  } finally {
+    button.disabled = false;
+    button.textContent = '登录';
+  }
+}
+
+function logoutAdmin() {
+  if (sessionToken) secureApi('logout').catch(() => {});
+  sessionToken = '';
+  currentAdmin = false;
+  currentResultClass = null;
+  if (adminRefreshTimer) { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
+  document.getElementById('admin-account').value = '';
+  document.getElementById('admin-password').value = '';
+  document.getElementById('admin-login-error').classList.add('hidden');
+  showView('view-login');
+}
+
+// ===================== ADMIN DASHBOARD =====================
+async function renderAdminDashboard() {
+  if (adminRefreshTimer) { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
+
+  await fetchAdminData();
+  renderDashboardHTML();
+
+  // 30秒定时刷新
+  adminRefreshTimer = setInterval(async () => {
+    if (!CLOUD_ENABLED || !currentAdmin) return;
+    try {
+      if (currentResultClass) {
+        await fetchAdminData(currentResultClass);
+        renderCurrentClass();
+      } else {
+        await fetchAdminData();
+        renderDashboardHTML();
+      }
+    } catch(e) {
+      console.warn('[安全版] 自动刷新失败:', e);
+      if (e.status === 401) logoutAdmin();
+    }
+  }, 30000);
+}
+
+function renderDashboardHTML() {
+  const grid = document.getElementById('admin-class-grid');
+  grid.innerHTML = Object.keys(CLASS_DATA).map(cls => {
+    const classStudents = CLASS_DATA[cls] || [];
+    const submitted = scores[cls] ? Object.keys(scores[cls]).filter(n => classStudents.includes(n)).length : 0;
+    const total = classStudents.length;
+    return `
+      <div class="class-card" onclick="showClassResults('${cls}')">
+        <div class="class-icon">&#128218;</div>
+        <div class="class-name">${cls}德育互评结果</div>
+        <div class="class-sub">已提交 ${submitted} / ${total} 人</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===================== ADMIN RESULTS =====================
+// v3.0 核心：showClassResults 使用请求序列号防止异步竞态
+async function showClassResults(className) {
+  currentResultClass = className;
+  const mySerial = ++showClassRequestSerial;  // 每次调用递增序列号
+
+  console.log('[v3.0] showClassResults:', className, 'serial:', mySerial);
+
+  document.getElementById('results-class-title').textContent = className + ' 德育互评结果';
+  showView('view-admin-results');
+
+  // 显示加载中
+  document.getElementById('results-tbody').innerHTML =
+    '<tr><td colspan="50" style="text-align:center;padding:20px;">正在加载云端数据...</td></tr>';
+  document.getElementById('committee-tbody').innerHTML =
+    '<tr><td colspan="50" style="text-align:center;padding:20px;">正在加载...</td></tr>';
+  document.getElementById('teacher-tbody').innerHTML =
+    '<tr><td colspan="50" style="text-align:center;padding:20px;">正在加载...</td></tr>';
+
+  // 通过受保护的管理员接口拉取该班级数据
+  try {
+    await fetchAdminData(className);
+    if (mySerial !== showClassRequestSerial) {
+      console.log('[安全版] 竞态保护：丢弃过期请求:', className, '当前serial:', showClassRequestSerial);
+      return;
+    }
+  } catch(e) {
+    console.warn('[安全版] 云端数据加载失败:', e);
+    if (mySerial !== showClassRequestSerial) return;
+    if (e.status === 401) {
+      alert('管理员登录已失效，请重新登录');
+      logoutAdmin();
+      return;
+    }
+    document.getElementById('results-tbody').innerHTML =
+      `<tr><td colspan="50" style="text-align:center;padding:20px;color:#b91c1c;">${escapeHtml(e.message || '云端数据加载失败')}</td></tr>`;
+    return;
+  }
+
+  // 最终渲染前再次检查序列号
+  if (mySerial !== showClassRequestSerial) {
+    console.log('[v3.0] 渲染前竞态保护：丢弃:', className);
+    return;
+  }
+
+  // 统一渲染当前班级
+  renderCurrentClass();
+}
+
+// 正式版统一渲染入口：三张表始终一起刷新，避免切班后残留数据。
+function renderCurrentClass() {
+  if (!currentResultClass) return;
+  const className = currentResultClass;
+  console.log('[v3.0] renderCurrentClass:', className);
+
+  // 渲染主结果表
+  renderResultsTable(className);
+  // 渲染班委评分表 —— 总是调用，确保不会残留上一个班的数据
+  renderCommitteeTable(className);
+  // 渲染班主任评分表
+  renderTeacherTable(className);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function renderScoreModule(className, raterNames, elementPrefix, emptyMessage, pendingLabel) {
+  const classStudents = CLASS_DATA[className] || [];
+  const classPeople = LOGIN_DATA[className] || [];
+  const classScores = scores[className] || {};
+  const raters = (raterNames || []).filter(name => classPeople.includes(name));
+
+  const thead = document.getElementById(elementPrefix + '-thead');
+  const tbody = document.getElementById(elementPrefix + '-tbody');
+  const emptyEl = document.getElementById(elementPrefix + '-empty');
+  const pendingEl = document.getElementById(elementPrefix + '-pending');
+
+  thead.innerHTML = '';
+  tbody.innerHTML = '';
+
+  const pendingNames = raters.filter(name => !classScores[name]);
+  renderPendingList(pendingEl, pendingNames, raters.length, pendingLabel);
+
+  if (classStudents.length === 0 || raters.length === 0) {
+    emptyEl.textContent = emptyMessage;
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  let headerHtml = '<tr><th>得分对象</th>';
+  raters.forEach(rater => {
+    headerHtml += `<th>${escapeHtml(rater)}</th>`;
+  });
+  headerHtml += '<th class="avg-col">平均分</th></tr>';
+  thead.innerHTML = headerHtml;
+
+  let bodyHtml = '';
+  classStudents.forEach(ratee => {
+    let sum = 0;
+    let count = 0;
+    bodyHtml += `<tr><td>${escapeHtml(ratee)}得分</td>`;
+
+    raters.forEach(rater => {
+      if (rater === ratee) {
+        bodyHtml += '<td class="empty">—</td>';
+        return;
+      }
+      if (!classScores[rater]) {
+        bodyHtml += '<td class="empty">未评分</td>';
+        return;
+      }
+
+      const dims = classScores[rater]?.[ratee] || {};
+      const val = dims["总分"];
+      if (val !== undefined && !isNaN(val)) {
+        const score = parseInt(val, 10);
+        sum += score;
+        count++;
+        bodyHtml += `<td class="has-score">${score}</td>`;
+      } else {
+        bodyHtml += '<td class="empty">—</td>';
+      }
+    });
+
+    const average = count > 0 ? (sum / count).toFixed(2) : '—';
+    bodyHtml += `<td class="avg-col">${average}</td></tr>`;
+  });
+  tbody.innerHTML = bodyHtml;
+}
+
+function renderResultsTable(className) {
+  renderScoreModule(
+    className,
+    CLASS_DATA[className] || [],
+    'results',
+    '该班级暂无学生名单。',
+    '学生未评分'
+  );
+}
+
+function renderCommitteeTable(className) {
+  renderScoreModule(
+    className,
+    COMMITTEE_DATA[className] || [],
+    'committee',
+    '该班级暂无班委名单。',
+    '班委未评分'
+  );
+}
+
+function renderTeacherTable(className) {
+  renderScoreModule(
+    className,
+    TEACHER_DATA[className] || [],
+    'teacher',
+    '该班级暂无班主任名单。',
+    '班主任未评分'
+  );
+}
+
+function renderPendingList(el, pendingNames, total, label) {
+  if (!el) return;
+  if (total === 0 || pendingNames.length === 0) {
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  const namesHtml = pendingNames
+    .map(name => `<span style="display:inline-block;margin-right:12px;">${escapeHtml(name)}</span>`)
+    .join('');
+  el.innerHTML = `
+    <div class="pending-label">&#9888; ${escapeHtml(label)}：</div>
+    <div class="pending-names">${namesHtml}</div>
+    <div class="pending-count">（共 ${total} 人，已完成 ${total - pendingNames.length} 人，未评分 ${pendingNames.length} 人）</div>
+  `;
+}
+// ===================== EXPORT EXCEL =====================
+let sheetJsLoadPromise = null;
+
+function ensureSheetJsLoaded() {
+  if (typeof XLSX !== 'undefined') return Promise.resolve();
+  if (!sheetJsLoadPromise) {
+    sheetJsLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = EXCEL_SCRIPT_URL;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Excel导出组件加载失败'));
+      document.head.appendChild(script);
+    }).catch(error => {
+      sheetJsLoadPromise = null;
+      throw error;
+    });
+  }
+  return sheetJsLoadPromise;
+}
+
+async function exportScoreModule(title, sheetName, fileName, raterNames) {
+  if (!currentResultClass) return;
+  try {
+    await ensureSheetJsLoaded();
+  } catch (_) {
+    alert('Excel导出组件尚未加载，请检查网络后重试。');
+    return;
+  }
+
+  const className = currentResultClass;
+  const classStudents = CLASS_DATA[className] || [];
+  const classPeople = LOGIN_DATA[className] || [];
+  const classScores = scores[className] || {};
+  const raters = (raterNames || []).filter(name => classPeople.includes(name));
+
+  if (classStudents.length === 0) {
+    alert('该班级暂无学生名单');
+    return;
+  }
+  if (raters.length === 0) {
+    alert('该评分模块暂无评分人名单');
+    return;
+  }
+
+  const wsData = [
+    [title],
+    [],
+    ['得分对象', ...raters, '平均分']
+  ];
+
+  classStudents.forEach((ratee, index) => {
+    const row = [ratee + '得分'];
+    raters.forEach(rater => {
+      if (rater === ratee) {
+        row.push('');
+      } else if (!classScores[rater]) {
+        row.push('未评分');
+      } else {
+        const val = classScores[rater]?.[ratee]?.["总分"];
+        row.push(val !== undefined && !isNaN(val) ? parseInt(val, 10) : '');
+      }
+    });
+
+    const excelRow = index + 4;
+    const lastScoreColumn = XLSX.utils.encode_col(raters.length);
+    row.push({ f: `IFERROR(AVERAGE(B${excelRow}:${lastScoreColumn}${excelRow}),"")` });
+    wsData.push(row);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: raters.length + 1 } }];
+  ws['!cols'] = [
+    { wch: 16 },
+    ...raters.map(() => ({ wch: 12 })),
+    { wch: 12 }
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+  XLSX.writeFile(wb, fileName);
+}
+
+async function exportToExcel() {
+  if (!currentResultClass) return;
+  const className = currentResultClass;
+  await exportScoreModule(
+    `${className} - 学生互评结果`,
+    className + '互评结果',
+    `${className}_德育互评结果.xlsx`,
+    CLASS_DATA[className] || []
+  );
+}
+
+async function exportCommitteeToExcel() {
+  if (!currentResultClass) return;
+  const className = currentResultClass;
+  await exportScoreModule(
+    `${className} - 班团委员会评分`,
+    '班委评分',
+    `${className}_班团委员会评分.xlsx`,
+    COMMITTEE_DATA[className] || []
+  );
+}
+
+async function exportTeacherToExcel() {
+  if (!currentResultClass) return;
+  const className = currentResultClass;
+  await exportScoreModule(
+    `${className} - 班主任评分`,
+    '班主任评分',
+    `${className}_班主任评分.xlsx`,
+    TEACHER_DATA[className] || []
+  );
+}
+// ===================== START =====================
+window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
